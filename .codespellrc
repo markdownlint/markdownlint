@@ -1,0 +1,5 @@
+[codespell]
+builtin = clear,rare,informal,code,names,en-GB_to_en-US
+ignore-words-list = ans,stdio
+skip = vendor
+write-changes = true
