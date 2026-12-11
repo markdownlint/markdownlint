@@ -1,0 +1,16 @@
+# Notes:
+#
+# - activation | deactivation: pre-commit install | uninstall
+# - use on each file: pre-commt run --all-files
+# - commit without a check: git commit -m "message" --no-verify
+#
+# An installation by `pre-commit install` creates the local folder
+# `~/.cache/pre-commit` in with the data supporting the hooks' work.
+
+repos:
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.3
+    hooks:
+      - id: codespell
+        name: codespell
+        args: [--config=.codespellrc]
