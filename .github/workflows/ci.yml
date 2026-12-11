@@ -1,5 +1,5 @@
 name: Continuous Integration
-on: 
+on:
   push:
     branches: main
   pull_request:
@@ -45,3 +45,19 @@ jobs:
       - name: Linelint
         uses: fernandrone/linelint@master
         id: linelint
+
+  precommit_codespell:
+    runs-on: ubuntu-latest
+    env:
+      UV_PYTHON_PREFERENCE: only-managed  # use uv managed Python interpreters
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup uv and latest Python 3 interpreter known to uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3"
+          enable-cache: true
+
+      - run: uv tool install pre-commit
+      - run: pre-commit run --all-files
