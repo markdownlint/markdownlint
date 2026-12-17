@@ -17,7 +17,7 @@ module MarkdownLint
     cli.run(argv)
     ruleset = RuleSet.new
     ruleset.load_default unless Config[:skip_default_ruleset]
-    Config[:rulesets]&.each do |r|
+    Array(Config[:rulesets]).each do |r|
       ruleset.load(r)
     end
     rules = ruleset.rules
