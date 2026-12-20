@@ -14,6 +14,19 @@ module Kramdown
         @block_parsers.insert(i, :codeblock_fenced_gfm)
       end
 
+      # A standalone HTML comment can precede an ATX heading without a
+      # blank line. Keep the boundary check for other blocks, including
+      # two-line Setext headings.
+      def after_block_boundary?
+        return true if super
+        return false unless @src.bol?
+        return false unless @tree.children.last.type == :xml_comment
+
+        match = @src.matched
+        match.count("\n") == 1 &&
+          match.match?(Kramdown::Parser::GFM::ATX_HEADER_START)
+      end
+
       # GFM fenced code blocks, extended to allow spaces in the info string
       # (e.g. ```c hlines=2). The GFM regex restricts the info string to a
       # single non-whitespace token, which causes kramdown to miss blocks whose
