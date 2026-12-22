@@ -1,4 +1,4 @@
-This is a document where the lists are consisent style per-sublist
+This is a document where the lists are consistent style per-sublist
 
 * stuff
 * other stuff

@@ -130,7 +130,7 @@
 
 ### Changed
 
-* Bumped minum ruby version to 3.2
+* Bumped minimum ruby version to 3.2
   [#531](https://github.com/markdownlint/markdownlint/pull/531), and associated
   changes
 
@@ -414,7 +414,7 @@
 
 ## Added
 
-* Trailing spaces rule should allow an excemption for deliberate <br/\>
+* Trailing spaces rule should allow an exemption for deliberate <br/\>
   insertion.
 * Rules can be excluded in .mdlrc and on the command line by specifying a rule
   as ~MD000.
