@@ -3,5 +3,6 @@ on_push:
 lint:
   - bundle exec rubocop -a
   - ./scripts/mdl_ourselves.sh
+  - ./scripts/codespell.sh
 unit:
   - bundle exec rake test

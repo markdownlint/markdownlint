@@ -1,9 +1,11 @@
 name: Continuous Integration
-on: 
+on:
   push:
     branches: main
   pull_request:
     branches: main
+  workflow_dispatch:
+
 jobs:
   markdown:
     runs-on: ubuntu-latest
@@ -45,3 +47,11 @@ jobs:
       - name: Linelint
         uses: fernandrone/linelint@master
         id: linelint
+  codespell:
+    runs-on: ubuntu-latest
+    name: Fix common misspellings with codespell
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: ./scripts/codespell.sh
+      - run: git diff --exit-code  # a delta identified now returns an error
