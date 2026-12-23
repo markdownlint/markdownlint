@@ -14,13 +14,15 @@ module Kramdown
         @block_parsers.insert(i, :codeblock_fenced_gfm)
       end
 
-      # A standalone HTML comment can precede an ATX heading without a
-      # blank line. Keep the boundary check for other blocks, including
-      # two-line Setext headings.
+      # An ATX heading can follow another heading or a standalone HTML
+      # comment without a blank line. Keep the boundary check for other
+      # blocks, including two-line Setext headings.
       def after_block_boundary?
         return true if super
         return false unless @src.bol?
-        return false unless @tree.children.last.type == :xml_comment
+
+        previous = @tree.children.last.type
+        return false unless %i{header xml_comment}.include?(previous)
 
         match = @src.matched
         match.count("\n") == 1 &&
