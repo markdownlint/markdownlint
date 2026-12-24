@@ -82,6 +82,12 @@ class TestCli < Minitest::Test
     assert_ran_ok(result)
   end
 
+  def test_single_ruleset_in_config
+    result = run_cli_with_custom_rc_file('-ld', 'mdlrc_single_ruleset')
+    assert_ran_ok(result)
+    assert_rules_enabled(result, ['MY001'], true)
+  end
+
   def test_show_alias_rule_without_alias
     # Tests that when -a is given, but the rule doesn't have an alias, it
     # prints the rule ID instead.
