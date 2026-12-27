@@ -22,8 +22,8 @@ versions of the examples.
    * [MD012 - Multiple consecutive blank
      lines](#md012---multiple-consecutive-blank-lines)
    * [MD013 - Line length](#md013---line-length)
-   * [MD014 - Dollar signs used before commands without showing
-     output](#md014---dollar-signs-used-before-commands-without-showing-output)
+   * [MD014 - Command prompts used without showing
+     output](#md014---command-prompts-used-without-showing-output)
    * [MD018 - No space after hash on atx style
      header](#md018---no-space-after-hash-on-atx-style-header)
    * [MD019 - Multiple spaces after hash on atx style
@@ -476,14 +476,14 @@ Set `treat_links_as_single_words` to true to suppress this rule for lines
 whose entire content is a markdown link (e.g. `[text](url)`), as well as list
 items whose entire content is a single word or a markdown link.
 
-## MD014 - Dollar signs used before commands without showing output
+## MD014 - Command prompts used without showing output
 
 Tags: code
 
 Aliases: commands-show-output
 
 This rule is triggered when there are code blocks showing shell commands to be
-typed, and the shell commands are preceded by dollar signs ($):
+typed, and the shell commands are preceded by a command prompt (`$` or `>`):
 
 ```markdown
 $ ls
@@ -491,7 +491,14 @@ $ cat foo
 $ less bar
 ```
 
-The dollar signs are unnecessary in the above situation, and should not be
+The same applies to prompts commonly used by other command-line environments:
+
+```text
+> dir
+> echo hello
+```
+
+The command prompts are unnecessary in the above situation, and should not be
 included:
 
 ```markdown

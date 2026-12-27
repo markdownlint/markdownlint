@@ -330,14 +330,14 @@ rule 'MD013', 'Line length' do
   end
 end
 
-rule 'MD014', 'Dollar signs used before commands without showing output' do
+rule 'MD014', 'Command prompts used without showing output' do
   tags :code
   aliases 'commands-show-output'
   check do |doc|
     doc.find_type_elements(:codeblock).select do |e|
       lines = e.value.split(/\n+/)
       !lines.empty? &&
-        !lines.map { |l| l.match(/^\$\s/) }.include?(nil)
+        !lines.map { |l| l.match(/^(?:\$|>)\s/) }.include?(nil)
     end.map { |e| doc.element_linenumber(e) }
   end
 end
