@@ -5,6 +5,19 @@ require 'fileutils'
 require 'json'
 
 class TestCli < Minitest::Test
+  UNSORTED_ISSUES = <<~MARKDOWN.freeze
+    * a
+    * b
+
+    1. one
+    3. two
+
+    Text
+
+    -  c
+    - d
+  MARKDOWN
+
   def test_help_text
     result = run_cli('--help')
     assert_match(/Usage: \S+ \[options\]/, result[:stdout])
@@ -41,6 +54,54 @@ class TestCli < Minitest::Test
     sarif_file = File.read('test/fixtures/output/sarif/with_matches.sarif')
     expected = ERB.new(sarif_file).result(binding)
     assert_equal(expected, result[:stdout])
+  end
+
+  def test_issues_are_grouped_by_rule_by_default
+    result = run_cli_with_input('-r MD004,MD029,MD030', UNSORTED_ISSUES)
+    assert_equal(1, result[:status])
+    assert_equal(
+      ['9: MD004', '10: MD004', '5: MD029', '9: MD030'],
+      reported_issues(result),
+    )
+  end
+
+  def test_sort_by_line
+    result = run_cli_with_input(
+      '--sort-by-line -r MD004,MD029,MD030', UNSORTED_ISSUES
+    )
+    assert_equal(1, result[:status])
+    assert_equal('', result[:stderr])
+    assert_equal(
+      ['5: MD029', '9: MD004', '9: MD030', '10: MD004'],
+      reported_issues(result),
+    )
+  end
+
+  def test_sort_by_line_config
+    inside_tmp_dir do |dir|
+      File.write('.mdlrc', "sort_by_line true\nrules 'MD004', 'MD029'\n")
+      File.write('doc.md', UNSORTED_ISSUES)
+      result = run_cli_without_rc_flag("#{dir}/doc.md")
+      assert_equal(
+        ['5: MD029', '9: MD004', '10: MD004'],
+        reported_issues(result),
+      )
+      result = run_cli_without_rc_flag("--no-sort-by-line #{dir}/doc.md")
+      assert_equal('5: MD029', reported_issues(result).last)
+    end
+  end
+
+  def test_sort_by_line_json_output_with_several_files
+    inside_tmp_dir do |dir|
+      files = %w{a.md b.md}.map { |f| File.join(dir, f) }
+      files.each { |f| File.write(f, UNSORTED_ISSUES) }
+      result = run_cli("-j --sort-by-line -r MD004,MD029 #{files.join(' ')}")
+      issues = JSON.parse(result[:stdout])
+      assert_equal(
+        files.flat_map { |f| [5, 9, 10].map { |line| [f, line] } },
+        issues.map { |i| [i['filename'], i['line']] },
+      )
+    end
   end
 
   def test_default_ruleset_loading
@@ -339,6 +400,11 @@ class TestCli < Minitest::Test
   end
 
   private
+
+  # "LINE: RULE" for each issue in the text output, in the order printed
+  def reported_issues(result)
+    result[:stdout].scan(/^\S+:(\d+: MD\d+) /).flatten
+  end
 
   def run_cli_with_input(args, stdin)
     run_cmd("#{mdl_script} -c #{default_rc_file} #{args}", stdin)

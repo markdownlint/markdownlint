@@ -120,6 +120,12 @@ module MarkdownLint
            :proc => proc { puts MarkdownLint::VERSION },
            :exit => 0
 
+    option :sort_by_line,
+           :long => '--[no-]sort-by-line',
+           :description =>
+             "Sort each file's issues by line number instead of by rule",
+           :boolean => true
+
     option :fix,
            :short => '-f',
            :long => '--fix',
