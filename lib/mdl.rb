@@ -108,6 +108,7 @@ module MarkdownLint
           puts "#{filename}: Kramdown Warning: #{w}"
         end
       end
+      file_issues = []
       rules.sort.each do |id, rule|
         puts "Processing rule #{id}" if Config[:verbose]
         error_lines = rule.check.call(doc)
@@ -123,7 +124,7 @@ module MarkdownLint
         end
 
         suffix = corrected ? ' (corrected)' : ''
-        error_lines.each do |line|
+        issues = error_lines.map do |line|
           line += doc.offset # Correct line numbers for any yaml front matter
           if Config[:json] || Config[:sarif]
             result = {
@@ -135,12 +136,17 @@ module MarkdownLint
               'docs' => rule.docs_url,
             }
             result['corrected'] = corrected if Config[:fix]
-            results << result
+            [line, result]
           else
             linked_id = linkify(printable_id(rule), rule.docs_url)
-            puts "#{filename}:#{line}: #{linked_id} " \
-                 "#{rule.description}#{suffix}"
+            [line, "#{filename}:#{line}: #{linked_id} " \
+                   "#{rule.description}#{suffix}"]
           end
+        end
+        if Config[:sort_by_line]
+          file_issues.concat(issues)
+        else
+          report_issues(issues, results)
         end
 
         # If we're not in JSON or SARIF mode (URLs are in the object), and we
@@ -154,6 +160,9 @@ module MarkdownLint
 
         docs_to_print << rule
       end
+      # The index keeps the rule order for issues on the same line
+      file_issues = file_issues.sort_by.with_index { |(line, _), i| [line, i] }
+      report_issues(file_issues, results)
 
       if Config[:fix] && filename != '(stdin)' && text != original_text
         File.write(filename, text)
@@ -172,6 +181,17 @@ module MarkdownLint
       end
     end
     exit status
+  end
+
+  # Prints the issues, or adds them to the results in JSON and SARIF mode
+  def self.report_issues(issues, results)
+    issues.map(&:last).each do |issue|
+      if Config[:json] || Config[:sarif]
+        results << issue
+      else
+        puts issue
+      end
+    end
   end
 
   def self.printable_id(rule)

@@ -49,6 +49,16 @@ front matter to be the first line.
 * Config file: `ignore_front_matter true`
 * Default: false
 
+Sort by line - List the issues found in each file by line number instead of
+grouping them by rule. Issues on the same line stay in rule order. This also
+applies to JSON and SARIF output. With `--fix`, some issues can be out of order,
+because rules that run after a fix that removes lines report the new line
+numbers.
+
+* Command line: `--sort-by-line`
+* Config file: `sort_by_line true`
+* Default: false
+
 ### Kramdown parser options
 
 Parse block HTML - If this option is enabled, the kramdown parser processes
