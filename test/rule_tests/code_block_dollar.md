@@ -41,3 +41,12 @@ shouldn't fire:
 ```
 
 {MD014:3}
+
+The following code block uses a greater-than prompt and should fire:
+
+```powershell
+> Get-ChildItem
+> Get-Location
+```
+
+{MD014:47}
