@@ -1,0 +1,1 @@
+rulesets File.expand_path('my_ruleset.rb', __dir__)
