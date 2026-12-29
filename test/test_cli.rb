@@ -104,6 +104,92 @@ class TestCli < Minitest::Test
     end
   end
 
+  def test_filenames_only
+    Dir.mktmpdir do |dir|
+      bad = File.join(dir, 'bad.md')
+      good = File.join(dir, 'good.md')
+      bad2 = File.join(dir, 'bad2.md')
+      File.write(bad, "# a\n\n### b\n")
+      File.write(good, "# a\n")
+      File.write(bad2, "# a\n\n### b\n")
+      result = run_cli("--filenames-only -r MD001 #{bad} #{good} #{bad2}")
+      assert_equal(1, result[:status])
+      assert_equal('', result[:stderr])
+      assert_equal("#{bad}\n#{bad2}\n", result[:stdout])
+    end
+  end
+
+  def test_filenames_only_with_no_issues
+    Dir.mktmpdir do |dir|
+      files = %w{good.md good2.md}.map { |f| File.join(dir, f) }
+      files.each { |f| File.write(f, "# a\n") }
+      result = run_cli("--filenames-only -r MD001 #{files.join(' ')}")
+      assert_ran_ok(result)
+      assert_equal('', result[:stdout])
+    end
+  end
+
+  def test_filenames_only_with_stdin
+    result = run_cli_with_input('--filenames-only -r MD001', "# a\n\n### b\n")
+    assert_equal(1, result[:status])
+    assert_equal('', result[:stderr])
+    assert_equal("(stdin)\n", result[:stdout])
+  end
+
+  def test_filenames_only_prints_each_file_once
+    Dir.mktmpdir do |dir|
+      bad = File.join(dir, 'bad.md')
+      File.write(bad, "## a\n\n#### b\n")
+      result = run_cli("--filenames-only -r MD001,MD002 #{bad} #{bad}")
+      assert_equal(1, result[:status])
+      assert_equal('', result[:stderr])
+      assert_equal("#{bad}\n", result[:stdout])
+    end
+  end
+
+  def test_filenames_only_config
+    inside_tmp_dir do |dir|
+      File.write('.mdlrc', "filenames_only true\nrules 'MD001'\n")
+      File.write('doc.md', "# a\n\n### b\n")
+      result = run_cli_without_rc_flag("#{dir}/doc.md")
+      assert_equal(1, result[:status])
+      assert_equal('', result[:stderr])
+      assert_equal("#{dir}/doc.md\n", result[:stdout])
+
+      result = run_cli_without_rc_flag("--no-filenames-only #{dir}/doc.md")
+      assert_equal(1, result[:status])
+      assert_equal('', result[:stderr])
+      assert_equal(['3: MD001'], reported_issues(result))
+    end
+  end
+
+  def test_filenames_only_with_json_and_sarif
+    Dir.mktmpdir do |dir|
+      bad = File.join(dir, 'bad.md')
+      File.write(bad, "# a\n\n### b\n")
+      %w{-j -S}.each do |flag|
+        expected = run_cli("#{flag} -r MD001 #{bad}")
+        result = run_cli("#{flag} --filenames-only -r MD001 #{bad}")
+        assert_equal(1, expected[:status])
+        assert_equal(expected[:status], result[:status])
+        assert_equal(expected[:stderr], result[:stderr])
+        assert_equal(expected[:stdout], result[:stdout])
+      end
+    end
+  end
+
+  def test_filenames_only_with_fix
+    Dir.mktmpdir do |dir|
+      bad = File.join(dir, 'bad.md')
+      File.write(bad, "#  a\n")
+      result = run_cli("--filenames-only --fix -r MD019 #{bad}")
+      assert_equal(1, result[:status])
+      assert_equal('', result[:stderr])
+      assert_equal("#{bad}\n", result[:stdout])
+      assert_equal("# a\n", File.read(bad))
+    end
+  end
+
   def test_default_ruleset_loading
     result = run_cli('-l')
     assert_ran_ok(result)
