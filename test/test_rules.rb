@@ -133,6 +133,16 @@ class TestRules < Minitest::Test
     end
   end
 
+  def test_header_duplicate_content_with_unicode_ids
+    ruleset = MarkdownLint::RuleSet.new
+    ruleset.load_default
+    text = "# Same {#\u00e9t\u00e9}\n\n## Same {#\u00fcber}\n\n" \
+           "## Same {#\u00e9t\u00e9}\n"
+    doc = MarkdownLint::Doc.new(text)
+
+    assert_equal [5], ruleset.rules['MD024'].check.call(doc)
+  end
+
   Dir[File.expand_path('rule_tests/*.md', __dir__)].each do |filename|
     define_method("test_#{File.basename(filename, '.md')}") do
       do_lint(filename)

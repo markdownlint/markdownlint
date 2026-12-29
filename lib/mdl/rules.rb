@@ -522,6 +522,21 @@ rule 'MD024', 'Multiple headers with the same content' do
       duplicates += same_nesting_duplicates
     end
 
+    seen_ids = Set.new
+    texts_without_id = Set.new
+    doc.find_type_elements(:header).each do |header|
+      id = header.attr['id']
+      text = header.options[:raw_text]
+
+      if id&.match?(/\A[[:word:]:.-]+\z/)
+        next unless seen_ids.add?(id) && !texts_without_id.include?(text)
+
+        duplicates.delete(header.options)
+      else
+        texts_without_id.add(text)
+      end
+    end
+
     duplicates.map { |h| doc.element_linenumber(h) }
   end
 end
