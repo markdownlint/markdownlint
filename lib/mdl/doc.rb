@@ -11,7 +11,7 @@ module MarkdownLint
     # subtract 1 from a line number to get the correct line. The element_line*
     # methods take care of this for you.
 
-    attr_reader :lines, :parsed, :elements, :offset, :front_matter
+    attr_reader :lines, :parsed, :elements, :offset, :front_matter, :filename
 
     ##
     # A Kramdown::Document object containing the parsed markdown document.
@@ -24,9 +24,16 @@ module MarkdownLint
     # markdown file contains YAML front matter that should be ignored.
 
     ##
+    # The path of the Markdown file as it was given to mdl or found in a
+    # directory, or nil if the text was read from standard input. When
+    # creating a document from a string, it can be set with +filename+.
+
+    ##
     # Create a new document given a string containing the markdown source
 
-    def initialize(text, ignore_front_matter = false, **)
+    def initialize(text, ignore_front_matter = false, filename: nil, **)
+      # A frozen copy, so that a rule can't change it for mdl and other rules
+      @filename = filename.dup.freeze
       regex = /\A---\n(.*?)---\n\n?/m
       if ignore_front_matter && regex.match(text)
         @front_matter = regex.match(text).to_s
@@ -49,12 +56,13 @@ module MarkdownLint
 
     def self.new_from_file(filename, ignore_front_matter = false, **)
       if filename == '-'
-        new($stdin.read.scrub, ignore_front_matter, **)
+        new($stdin.read.scrub, ignore_front_matter, **, :filename => nil)
       else
         new(
           File.read(filename, :encoding => 'UTF-8').scrub,
           ignore_front_matter,
           **,
+          :filename => filename,
         )
       end
     end

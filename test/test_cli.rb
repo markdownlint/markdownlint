@@ -270,6 +270,81 @@ class TestCli < Minitest::Test
     assert_ran_ok(result)
   end
 
+  def test_doc_filename_file_without_sibling
+    ruleset = File.expand_path('fixtures/filename_ruleset.rb', __dir__)
+    Dir.mktmpdir do |dir|
+      doc = File.join(dir, 'doc.md')
+      File.write(doc, "# Hello\n")
+      result = run_cli("-du #{ruleset} #{doc}")
+      assert_equal(1, result[:status])
+      assert_equal('', result[:stderr])
+      assert_match(/^#{Regexp.escape(doc)}:1: MY100 /, result[:stdout])
+      assert_match(/^#{Regexp.escape(doc)}:1: MY101 /, result[:stdout])
+    end
+  end
+
+  def test_doc_filename_file_with_sibling
+    ruleset = File.expand_path('fixtures/filename_ruleset.rb', __dir__)
+    Dir.mktmpdir do |dir|
+      doc = File.join(dir, 'doc.md')
+      File.write(doc, "# Hello\n")
+      File.write(File.join(dir, 'doc.png'), '')
+      result = run_cli("-du #{ruleset} #{doc}")
+      assert_equal(1, result[:status])
+      assert_equal('', result[:stderr])
+      assert_match(/^#{Regexp.escape(doc)}:1: MY100 /, result[:stdout])
+      refute_match(/MY101/, result[:stdout])
+    end
+  end
+
+  def test_doc_filename_directory_recursion
+    ruleset = File.expand_path('fixtures/filename_ruleset.rb', __dir__)
+    Dir.mktmpdir do |dir|
+      sub = File.join(dir, 'sub')
+      Dir.mkdir(sub)
+      doc = File.join(sub, 'doc.md')
+      File.write(doc, "# Hello\n")
+
+      result = run_cli("-du #{ruleset} #{dir}")
+      assert_equal(1, result[:status])
+      assert_equal('', result[:stderr])
+      assert_match(/^#{Regexp.escape(doc)}:1: MY100 /, result[:stdout])
+      assert_match(/^#{Regexp.escape(doc)}:1: MY101 /, result[:stdout])
+
+      File.write(File.join(sub, 'doc.png'), '')
+      result = run_cli("-du #{ruleset} #{dir}")
+      assert_equal(1, result[:status])
+      assert_equal('', result[:stderr])
+      assert_match(/^#{Regexp.escape(doc)}:1: MY100 /, result[:stdout])
+      refute_match(/MY101/, result[:stdout])
+    end
+  end
+
+  def test_doc_filename_stdin
+    ruleset = File.expand_path('fixtures/filename_ruleset.rb', __dir__)
+    result = run_cli_with_input("-du #{ruleset}", "# Hello\n")
+    assert_equal(1, result[:status])
+    assert_equal('', result[:stderr])
+    refute_match(/MY100/, result[:stdout])
+    assert_match(/^\(stdin\):1: MY101 /, result[:stdout])
+  end
+
+  def test_doc_filename_preserved_after_fix
+    ruleset = File.expand_path('fixtures/filename_ruleset.rb', __dir__)
+    Dir.mktmpdir do |dir|
+      doc = File.join(dir, 'doc.md')
+      File.write(doc, "# Hello   \n")
+      File.write(File.join(dir, 'doc.png'), '')
+      result = run_cli("--fix -u #{ruleset} -r MD009,MY100,MY101 #{doc}")
+      assert_equal(1, result[:status])
+      assert_equal('', result[:stderr])
+      assert_equal("# Hello\n", File.read(doc))
+      assert_match(/^#{Regexp.escape(doc)}:1: MD009 /, result[:stdout])
+      assert_match(/^#{Regexp.escape(doc)}:1: MY100 /, result[:stdout])
+      refute_match(/MY101/, result[:stdout])
+    end
+  end
+
   def test_rule_inclusion_cli
     result = run_cli('-r MD001 -l')
     assert_rules_enabled(result, ['MD001'], true)
