@@ -723,6 +723,21 @@ under different nesting is allowed, like it usually happens in change logs:
 ### Bug fixes
 ```
 
+Headers with the same text are also allowed if their IDs are set by hand and
+differ:
+
+```markdown
+# Some text {#some-text-1}
+
+## Some text {#some-text-2}
+```
+
+A header is not reported if it and all earlier headers with the same text have
+an ID set by hand, and no earlier Markdown header has the same ID set by hand.
+IDs only count if they match `[[:word:]]` (letters, digits, underscores and
+combining marks), `-`, `:` and `.` throughout. They are not compared with IDs
+that a Markdown parser generates, or with IDs of other elements.
+
 ## MD025 - Multiple top level headers in the same document
 
 Tags: headers
