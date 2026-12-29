@@ -59,6 +59,14 @@ numbers.
 * Config file: `sort_by_line true`
 * Default: false
 
+Filenames only - Print only the name of each file that has issues, without the
+rules and the links to their documentation. This has no effect on JSON and SARIF
+output. What `--verbose` and `--warnings` add is still printed.
+
+* Command line: `--filenames-only`
+* Config file: `filenames_only true`
+* Default: false
+
 ### Kramdown parser options
 
 Parse block HTML - If this option is enabled, the kramdown parser processes

@@ -126,6 +126,11 @@ module MarkdownLint
              "Sort each file's issues by line number instead of by rule",
            :boolean => true
 
+    option :filenames_only,
+           :long => '--[no-]filenames-only',
+           :description => 'Only print the names of the files with issues',
+           :boolean => true
+
     option :fix,
            :short => '-f',
            :long => '--fix',

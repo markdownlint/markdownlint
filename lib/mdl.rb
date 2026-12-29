@@ -81,6 +81,10 @@ module MarkdownLint
     status = 0
     results = []
     docs_to_print = []
+    # JSON and SARIF output stay complete
+    filenames_only =
+      Config[:filenames_only] && !Config[:json] && !Config[:sarif]
+    printed_files = Set.new
     cli.cli_arguments.each do |filename|
       puts "Checking #{filename}..." if Config[:verbose]
       unless filename == '-' || File.exist?(filename)
@@ -121,6 +125,11 @@ module MarkdownLint
           text = doc.to_s
           doc = Doc.new(text.dup, Config[:ignore_front_matter], **options)
           corrected = true
+        end
+
+        if filenames_only
+          puts filename if printed_files.add?(filename)
+          next
         end
 
         suffix = corrected ? ' (corrected)' : ''
