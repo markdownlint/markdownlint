@@ -123,7 +123,12 @@ module MarkdownLint
         if Config[:fix] && filename != '(stdin)' && rule.fix
           rule.fix.call(doc, error_lines)
           text = doc.to_s
-          doc = Doc.new(text.dup, Config[:ignore_front_matter], **options)
+          doc = Doc.new(
+            text.dup,
+            Config[:ignore_front_matter],
+            :filename => filename,
+            **options,
+          )
           corrected = true
         end
 

@@ -99,6 +99,8 @@ follows:
 * `doc.parsed` - The kramdown internal representation of the doc. Most of the
   time you will want to interact with the parsed version of the document
   rather than looking at `doc.lines`.
+* `doc.filename` - The path of the markdown file as it was given to mdl or
+  found in a directory, or `nil` if the text was read from standard input.
 * `doc.find_type_elements` - A method to find all elements of a given type.
   You pass the type as a symbol, such as `:ul` or `:p`. Most element types
   match the name of the element in HTML output. This method returns a list of
